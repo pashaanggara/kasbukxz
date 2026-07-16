@@ -192,6 +192,63 @@
   </div>
 
   <!-- ============================================================
+       AUTH SHELL
+  ============================================================ -->
+  <div id="authContainer" class="auth-container" style="display:none;">
+    <div class="auth-card" id="loginForm">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 11a1 1 0 100 2 1 1 0 000-2z"/><path d="M2 10h20"/><path d="M6 6V4a1 1 0 011-1h10a1 1 0 011 1v2"/></svg>
+        </div>
+        <h2>Selamat Datang</h2>
+        <p>Silakan masuk ke akun Anda</p>
+      </div>
+      <form id="formLogin" onsubmit="event.preventDefault(); Auth.doLogin();">
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="email@contoh.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Kata Sandi</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:var(--space-2)">Masuk</button>
+      </form>
+      <div class="auth-switch">
+        Belum punya akun? <a href="#" onclick="Auth.showRegister()">Daftar di sini</a>
+      </div>
+    </div>
+
+    <div class="auth-card" id="registerForm" style="display:none;">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h2>Buat Akun</h2>
+        <p>Mulai catat keuangan Anda</p>
+      </div>
+      <form id="formRegister" onsubmit="event.preventDefault(); Auth.doRegister();">
+        <div class="form-group">
+          <label class="form-label" for="regName">Nama Lengkap</label>
+          <input type="text" id="regName" class="form-control" placeholder="Nama Anda" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regEmail">Email</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="email@contoh.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regPassword">Kata Sandi</label>
+          <input type="password" id="regPassword" class="form-control" placeholder="••••••••" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:var(--space-2)">Daftar</button>
+      </form>
+      <div class="auth-switch">
+        Sudah punya akun? <a href="#" onclick="Auth.showLogin()">Masuk di sini</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
        APP SHELL
   ============================================================ -->
   <div id="app">
@@ -740,6 +797,7 @@
 
   <!-- Scripts -->
   <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/router.js"></script>
   <script src="js/pages/dashboard.js"></script>

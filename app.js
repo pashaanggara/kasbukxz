@@ -103,7 +103,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnLogout')?.addEventListener('click', () => {
     UI.confirm({
       title: 'Keluar?', desc: 'Anda akan keluar dari sesi ini. Data tersimpan di browser Anda.', confirmText: 'Keluar', type: 'danger',
-      onConfirm: () => { UI.toast('Sampai jumpa! 👋', 'info'); }
+      onConfirm: () => { 
+        UI.toast('Sampai jumpa! 👋', 'info'); 
+        setTimeout(() => Auth.doLogout(), 1000);
+      }
     });
   });
 

@@ -3,36 +3,91 @@
 // =====================================================
 
 const Store = (() => {
-  const KEYS = {
-    user:         'bk_user',
-    wallets:      'bk_wallets',
-    transactions: 'bk_transactions',
-    categories:   'bk_categories',
-    settings:     'bk_settings',
-  };
+  let activeUserId = localStorage.getItem('bk_active_user_id') || '';
+
+  const getKeys = () => ({
+    user:         'bk_user_' + activeUserId,
+    wallets:      'bk_wallets_' + activeUserId,
+    transactions: 'bk_transactions_' + activeUserId,
+    categories:   'bk_categories_' + activeUserId,
+    settings:     'bk_settings_' + activeUserId,
+  });
+
+  // --- Auth Helpers ---
+  const loadAccounts = () => JSON.parse(localStorage.getItem('bk_accounts') || '[]');
+  const saveAccounts = (accs) => localStorage.setItem('bk_accounts', JSON.stringify(accs));
 
   // --- Helpers ---
-  const load  = k => JSON.parse(localStorage.getItem(k) || 'null');
-  const save  = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const load  = k => JSON.parse(localStorage.getItem(getKeys()[k]) || 'null');
+  const save  = (k, v) => localStorage.setItem(getKeys()[k], JSON.stringify(v));
   const genId = () => 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
 
   // ---- USER ----
   function getUser() {
-    return load(KEYS.user) || {
-      id: genId(), name: 'Pengguna', email: 'pengguna@email.com',
+    return load('user') || {
+      id: activeUserId, name: 'Pengguna', email: '',
       role: 'Individu', avatar: '', joined: new Date().toISOString()
     };
   }
-  function saveUser(user) { save(KEYS.user, user); }
+  function saveUser(user) { 
+    save('user', user);
+    // Also update account name if changed
+    const accs = loadAccounts();
+    const accIndex = accs.findIndex(a => a.id === activeUserId);
+    if(accIndex >= 0) {
+      accs[accIndex].name = user.name;
+      saveAccounts(accs);
+    }
+  }
+
+  // ---- AUTHENTICATION ----
+  function register(name, email, password) {
+    const accs = loadAccounts();
+    if (accs.find(a => a.email === email)) {
+      throw new Error('Email sudah terdaftar');
+    }
+    const newId = genId();
+    accs.push({ id: newId, name, email, password });
+    saveAccounts(accs);
+    return true;
+  }
+
+  function login(email, password) {
+    const accs = loadAccounts();
+    const acc = accs.find(a => a.email === email && a.password === password);
+    if (!acc) throw new Error('Email atau password salah');
+    
+    activeUserId = acc.id;
+    localStorage.setItem('bk_active_user_id', activeUserId);
+    
+    // Create initial user profile if doesn't exist
+    if (!load('user')) {
+      save('user', {
+        id: activeUserId, name: acc.name, email: acc.email,
+        role: 'Individu', avatar: '', joined: new Date().toISOString()
+      });
+    }
+    
+    return true;
+  }
+
+  function logout() {
+    activeUserId = '';
+    localStorage.removeItem('bk_active_user_id');
+  }
+
+  function isLoggedIn() {
+    return !!activeUserId;
+  }
 
   // ---- SETTINGS ----
   function getSettings() {
-    return load(KEYS.settings) || {
+    return load('settings') || {
       theme: 'light', currency: 'IDR', dateFormat: 'DD/MM/YYYY',
       language: 'id', lowBalanceAlert: 100000, fontSize: 'normal'
     };
   }
-  function saveSettings(s) { save(KEYS.settings, s); }
+  function saveSettings(s) { save('settings', s); }
 
   // ---- CATEGORIES ----
   const DEFAULT_CATEGORIES = [
@@ -52,9 +107,9 @@ const Store = (() => {
   ];
 
   function getCategories() {
-    return load(KEYS.categories) || DEFAULT_CATEGORIES;
+    return load('categories') || DEFAULT_CATEGORIES;
   }
-  function saveCategories(cats) { save(KEYS.categories, cats); }
+  function saveCategories(cats) { save('categories', cats); }
   function addCategory(cat) {
     const cats = getCategories();
     cat.id = genId();
@@ -85,8 +140,8 @@ const Store = (() => {
     'linear-gradient(135deg,#374151,#6B7280)',
   ];
 
-  function getWallets() { return load(KEYS.wallets) || []; }
-  function saveWallets(w) { save(KEYS.wallets, w); }
+  function getWallets() { return load('wallets') || []; }
+  function saveWallets(w) { save('wallets', w); }
 
   function addWallet(wallet) {
     const wallets = getWallets();
@@ -130,8 +185,8 @@ const Store = (() => {
   }
 
   // ---- TRANSACTIONS ----
-  function getTransactions() { return load(KEYS.transactions) || []; }
-  function saveTransactions(t) { save(KEYS.transactions, t); }
+  function getTransactions() { return load('transactions') || []; }
+  function saveTransactions(t) { save('transactions', t); }
 
   function addTransaction(tx) {
     const txs = getTransactions();
@@ -255,15 +310,15 @@ const Store = (() => {
   function importBackup(jsonStr) {
     const data = JSON.parse(jsonStr);
     if (!data.version) throw new Error('Format backup tidak valid');
-    if (data.user)         save(KEYS.user, data.user);
-    if (data.settings)     save(KEYS.settings, data.settings);
-    if (data.wallets)      save(KEYS.wallets, data.wallets);
-    if (data.transactions) save(KEYS.transactions, data.transactions);
-    if (data.categories)   save(KEYS.categories, data.categories);
+    if (data.user)         save('user', data.user);
+    if (data.settings)     save('settings', data.settings);
+    if (data.wallets)      save('wallets', data.wallets);
+    if (data.transactions) save('transactions', data.transactions);
+    if (data.categories)   save('categories', data.categories);
   }
 
   function clearAllData() {
-    Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+    Object.values(getKeys()).forEach(k => localStorage.removeItem(k));
   }
 
   // ---- INIT ----
@@ -275,6 +330,8 @@ const Store = (() => {
 
   return {
     genId,
+    // Auth
+    register, login, logout, isLoggedIn,
     // User
     getUser, saveUser,
     // Settings
