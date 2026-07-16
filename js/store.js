@@ -31,11 +31,12 @@ const Store = (() => {
   }
   function saveUser(user) { 
     save('user', user);
-    // Also update account name if changed
+    // Also update account name and email if changed
     const accs = loadAccounts();
     const accIndex = accs.findIndex(a => a.id === activeUserId);
     if(accIndex >= 0) {
       accs[accIndex].name = user.name;
+      accs[accIndex].email = user.email; // Update email for login
       saveAccounts(accs);
     }
   }
@@ -323,9 +324,7 @@ const Store = (() => {
 
   // ---- INIT ----
   function init() {
-    if (!getWallets().length) {
-      seedDemoData();
-    }
+    // Intentionally left empty to start with 0 balance and no demo data
   }
 
   return {
